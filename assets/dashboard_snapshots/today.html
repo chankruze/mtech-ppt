@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPO Radar</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2; --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e;
+  --text-muted: #898781; --grid: #e1e0d9; --baseline: #c3c2b7; --border: #e1e0d9;
+  --series-1: #2a78d6; --series-2: #eb6834; --link: #1a4f8b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+    --text-muted: #898781; --grid: #2c2c2a; --baseline: #383835; --border: #2c2c2a;
+    --series-1: #3987e5; --series-2: #d95926; --link: #7fb2f0;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+header { display: flex; gap: 1.2rem; align-items: baseline; padding: .7rem 1.2rem;
+         border-bottom: 1px solid var(--border); background: var(--surface-1); }
+header b { font-size: 1.05rem; }
+header a { color: var(--text-secondary); text-decoration: none; }
+header a:hover { color: var(--text-primary); }
+main { max-width: 1520px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
+.ribbon { background: var(--surface-1); color: var(--text-secondary); font-size: .8rem;
+          text-align: center; padding: .35rem 1rem; border-bottom: 1px solid var(--border); }
+.title-row { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.title-row .note { margin-left: auto; }
+.table-wrap { overflow-x: auto; }
+table.ipos td, table.ipos th { white-space: nowrap; }
+table.ipos td.name { white-space: normal; min-width: 14rem; }
+table.ipos tbody tr:hover { background: var(--surface-0); }
+/* bidding open: a light green tint; bidding closed (awaiting listing): greyed out */
+table.ipos tr.row-open td { background: rgba(12, 163, 12, .09); }
+table.ipos tr.row-open:hover td { background: rgba(12, 163, 12, .15); }
+table.ipos tr.row-closed td { opacity: .55; }
+table.ipos th { position: sticky; top: 0; background: var(--surface-1); }
+.sub { display: block; color: var(--text-muted); font-size: .8rem; }
+.stage { display: block; margin-top: .15rem; font-size: .78rem; color: var(--text-secondary); }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .5rem;
+        border-radius: 99px; border: 1px solid var(--border); font-size: .82rem; }
+.pill i { font-style: normal; font-weight: 700; }
+.pill.good i { color: #0ca30c; } .pill.warning i { color: #fab219; }
+.pill.critical i { color: #d03b3b; } .pill.none i { color: var(--text-muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .8rem; color: var(--text-secondary);
+          margin-bottom: .6rem; }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+               background: var(--series-1); vertical-align: middle; }
+.legend .bar { display: inline-block; width: 18px; height: 8px; border-radius: 4px;
+               background: var(--series-1); opacity: .3; vertical-align: middle; }
+.legend .diamond { display: inline-block; width: 7px; height: 7px; background: var(--series-2);
+                   transform: rotate(45deg); vertical-align: middle; }
+.legend .zero { display: inline-block; width: 2px; height: 12px; background: var(--baseline);
+                vertical-align: middle; }
+a { color: var(--link); }
+.note { color: var(--text-muted); font-size: .85rem; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+        padding: .9rem 1.1rem; margin: .9rem 0; }
+h1 { font-size: 1.35rem; margin: .4rem 0; } h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--grid);
+         vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: .85rem; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 0 .45rem; border-radius: 99px; font-size: .8rem;
+       border: 1px solid var(--border); color: var(--text-secondary); }
+ul { margin: .3rem 0; padding-left: 1.2rem; } li { margin: .15rem 0; }
+.charts svg { max-width: 100%; height: auto; display: block; margin: .4rem 0; }
+details summary { cursor: pointer; }
+form.push { margin-left: auto; }
+button { font: inherit; padding: .25rem .7rem; border-radius: 6px; cursor: pointer;
+         border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+button:hover { border-color: var(--text-muted); }
+.flash { background: var(--surface-1); border: 1px solid var(--series-1); border-radius: 6px;
+         padding: .45rem .8rem; }
+input[type=text] { font: inherit; padding: .2rem .4rem; border-radius: 6px;
+         border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="ribbon" role="note"><span aria-hidden="true">ⓘ</span> Research material compiled from public filings and third-party sources. Not investment advice, not a recommendation to apply for, buy or sell any security.</div>
+<header><b>IPO Radar</b><a href="/">Today</a><a href="/performance">Performance</a><a href="/watchlist">Watchlist</a><a href="/announcements">Announcements</a><a href="/models">Models</a>
+<form method="post" action="/send-report" class="push" onsubmit="return confirm('Send the daily report to Telegram and Slack now?')">
+<input type="hidden" name="csrf" value="98077c0e79bf9de80aea87ee48c7dd0993d1a110dfca2b5fac5ee3f9584d5751"><button type="submit">Send report now</button></form></header>
+<main>
+
+
+<div class="title-row"><h1>Open and upcoming mainboard IPOs</h1>
+<span class="note">Generated 03 Dec 2026 17:36 IST</span></div>
+<div class="card">
+
+<div class="legend" aria-label="Legend for the listing outlook column">
+<span><span class="bar"></span> 80% interval</span><span><span class="dot"></span> forecast</span>
+<span><span class="diamond"></span> GMP-implied (unofficial)</span><span><span class="zero"></span> issue price</span></div>
+<p class="note explain"><b>80% interval:</b> about 8 in 10 comparable past IPOs landed inside it (roughly the 10th to 90th percentile); it's not the full min&ndash;max, so about 1 in 10 landed below it and 1 in 10 above.
+Rows marked <i>equals GMP-implied</i>: where a GMP quote exists, the listing forecast's centre is currently the GMP-implied gain (the backtest found GMP the best single estimate), and the model adds the interval and P(below issue) around it.</p>
+<div class="table-wrap"><table class="ipos">
+<thead><tr><th>IPO</th><th>Bidding</th><th>Lists</th><th>Price band</th>
+<th class="num">Subscription <span class="sub">times</span></th>
+<th class="num">GMP <span class="sub">unofficial</span></th>
+<th class="num">Listing forecast <span class="sub">80% interval</span></th>
+<th>Listing outlook</th><th>Listing gain</th><th>Long term</th></tr></thead>
+<tbody>
+
+<tr class="row-open">
+<td class="name"><a href="/ipo/4">Matangi Rubber Ltd.</a><span class="stage sub">Open · closes 03 Dec</span></td>
+<td>01–03 Dec</td>
+<td>08 Dec</td>
+<td>Rs 163–172</td>
+<td class="num">218.26x so far<span class="sub">QIB 166.19x · NII 527.15x · Retail 115.63x</span></td>
+<td class="num">Rs 40<span class="sub">+23.3%</span></td>
+<td class="num">+23.3%<span class="sub">equals GMP-implied</span><span class="sub">+16.8% to +45.1%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="81.9" y="6.0" width="44.0" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +23.3% (80% interval +16.8% to +45.1%)</title></rect><circle cx="92.0" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +23.3% (80% interval +16.8% to +45.1%)</title></circle><rect x="88.5" y="7.5" width="7" height="7" transform="rotate(45 92.0 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +23.3%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill critical"><i aria-hidden="true">✕</i>unfavourable</span></td>
+</tr>
+
+<tr class="row-open">
+<td class="name"><a href="/ipo/3">Monomark Engineering (India) Ltd.</a><span class="stage sub">Open · closes 04 Dec</span></td>
+<td>02–04 Dec</td>
+<td>09 Dec</td>
+<td>Rs 60–65</td>
+<td class="num">31.21x so far<span class="sub">QIB 0.90x · NII 69.75x · Retail 31.95x</span></td>
+<td class="num">Rs 18<span class="sub">+27.7%</span></td>
+<td class="num">+27.7%<span class="sub">equals GMP-implied</span><span class="sub">+21.2% to +54.3%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="88.8" y="6.0" width="51.6" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +27.7% (80% interval +21.2% to +54.3%)</title></rect><circle cx="98.9" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +27.7% (80% interval +21.2% to +54.3%)</title></circle><rect x="95.4" y="7.5" width="7" height="7" transform="rotate(45 98.9 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +27.7%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill good"><i aria-hidden="true">✓</i>favourable</span></td>
+</tr>
+
+<tr class="row-open">
+<td class="name"><a href="/ipo/1">Swara Baby Products Ltd.</a><span class="stage sub">Open · closes 04 Dec</span></td>
+<td>02–04 Dec</td>
+<td>09 Dec</td>
+<td>Rs 105–111</td>
+<td class="num">0.23x so far<span class="sub">QIB 0.44x · NII 0.08x · Retail 0.17x</span></td>
+<td class="num">Rs 0.9<span class="sub">+0.8%</span></td>
+<td class="num">+0.8%<span class="sub">equals GMP-implied</span><span class="sub">-11.6% to +32.0%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="37.7" y="6.0" width="67.9" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +0.8% (80% interval -11.6% to +32.0%)</title></rect><circle cx="57.0" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +0.8% (80% interval -11.6% to +32.0%)</title></circle><rect x="53.5" y="7.5" width="7" height="7" transform="rotate(45 57.0 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +0.8%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-open">
+<td class="name"><a href="/ipo/507">Encube Ethicals Ltd.</a><span class="stage sub">Open · closes 07 Dec</span></td>
+<td>03–07 Dec</td>
+<td>10 Dec</td>
+<td>Rs 625–657</td>
+<td class="num">0.77x so far<span class="sub">QIB 0.23x · NII 1.88x · Retail 0.60x</span></td>
+<td class="num">Rs 189<span class="sub">+28.8%</span></td>
+<td class="num">+28.8%<span class="sub">equals GMP-implied</span><span class="sub">+15.8% to +38.5%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="80.4" y="6.0" width="35.4" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +28.8% (80% interval +15.8% to +38.5%)</title></rect><circle cx="100.5" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +28.8% (80% interval +15.8% to +38.5%)</title></circle><rect x="97.0" y="7.5" width="7" height="7" transform="rotate(45 100.5 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +28.8%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-closed">
+<td class="name"><a href="/ipo/5">Foodlink F&amp;B Holdings (India) Ltd.</a><span class="stage sub">Closed · lists 03 Dec</span></td>
+<td>26–30 Nov</td>
+<td>03 Dec</td>
+<td>Rs 181–191</td>
+<td class="num">3.10x<span class="sub">QIB 1.77x · NII 2.98x · Retail 7.31x</span></td>
+<td class="num">Rs 1.5<span class="sub">+0.8%</span></td>
+<td class="num">+0.5%<span class="sub">-14.2% to +9.4%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="33.5" y="6.0" width="36.9" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +0.5% (80% interval -14.2% to +9.4%)</title></rect><circle cx="56.5" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +0.5% (80% interval -14.2% to +9.4%)</title></circle><rect x="53.4" y="7.5" width="7" height="7" transform="rotate(45 56.9 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +0.8%</title></rect></svg></td>
+<td><span class="pill critical"><i aria-hidden="true">✕</i>unfavourable</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/2">Integris Medtech Ltd.</a><span class="stage sub">Upcoming · opens 04 Dec</span></td>
+<td>04–08 Dec</td>
+<td>11 Dec</td>
+<td>Rs 450–473</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 24<span class="sub">+5.1%</span></td>
+<td class="num">+5.1%<span class="sub">equals GMP-implied</span><span class="sub">-23.2% to +48.5%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="19.6" y="6.0" width="111.6" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +5.1% (80% interval -23.2% to +48.5%)</title></rect><circle cx="63.6" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +5.1% (80% interval -23.2% to +48.5%)</title></circle><rect x="60.1" y="7.5" width="7" height="7" transform="rotate(45 63.6 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +5.1%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill good"><i aria-hidden="true">✓</i>favourable</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/508">Tmc Transformers (India) Ltd.</a><span class="stage sub">Upcoming · opens 04 Dec</span></td>
+<td>04–08 Dec</td>
+<td>11 Dec</td>
+<td>Rs 611–642</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 44<span class="sub">+6.9%</span></td>
+<td class="num">+6.8%<span class="sub">equals GMP-implied</span><span class="sub">-29.9% to +61.1%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="9.1" y="6.0" width="141.8" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +6.8% (80% interval -29.9% to +61.1%)</title></rect><circle cx="66.4" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +6.8% (80% interval -29.9% to +61.1%)</title></circle><rect x="62.9" y="7.5" width="7" height="7" transform="rotate(45 66.4 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +6.9%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/509">Travelstack Tech Ltd.</a><span class="stage sub">Upcoming · opens 04 Dec</span></td>
+<td>04–08 Dec</td>
+<td>11 Dec</td>
+<td>Rs 166–175</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 2<span class="sub">+1.1%</span></td>
+<td class="num">+1.1%<span class="sub">equals GMP-implied</span><span class="sub">-13.7% to +34.8%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="34.4" y="6.0" width="75.5" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +1.1% (80% interval -13.7% to +34.8%)</title></rect><circle cx="57.5" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +1.1% (80% interval -13.7% to +34.8%)</title></circle><rect x="54.0" y="7.5" width="7" height="7" transform="rotate(45 57.5 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +1.1%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/510">Gujarat Victory Forging Ltd.</a><span class="stage sub">Upcoming · opens 07 Dec</span></td>
+<td>07–09 Dec</td>
+<td>14 Dec</td>
+<td>Rs 142–152</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 17<span class="sub">+11.2%</span></td>
+<td class="num">+11.2%<span class="sub">equals GMP-implied</span><span class="sub">-2.3% to +44.2%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="52.2" y="6.0" width="72.4" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +11.2% (80% interval -2.3% to +44.2%)</title></rect><circle cx="73.1" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +11.2% (80% interval -2.3% to +44.2%)</title></circle><rect x="69.6" y="7.5" width="7" height="7" transform="rotate(45 73.1 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +11.2%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/512">Mehta Hitech Industries Ltd.</a><span class="stage sub">Upcoming · opens 08 Dec</span></td>
+<td>08–10 Dec</td>
+<td>15 Dec</td>
+<td>Rs 225–240</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 24<span class="sub">+10.0%</span></td>
+<td class="num">+10.0%<span class="sub">equals GMP-implied</span><span class="sub">-0.3% to +44.2%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="55.2" y="6.0" width="69.4" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +10.0% (80% interval -0.3% to +44.2%)</title></rect><circle cx="71.3" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +10.0% (80% interval -0.3% to +44.2%)</title></circle><rect x="67.8" y="7.5" width="7" height="7" transform="rotate(45 71.3 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +10.0%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/513">Milestone Gears Ltd.</a><span class="stage sub">Upcoming · opens 08 Dec</span></td>
+<td>08–10 Dec</td>
+<td>15 Dec</td>
+<td>Rs 211–222</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 20<span class="sub">+9.0%</span></td>
+<td class="num">+9.0%<span class="sub">equals GMP-implied</span><span class="sub">+2.5% to +30.5%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="59.7" y="6.0" width="43.6" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +9.0% (80% interval +2.5% to +30.5%)</title></rect><circle cx="69.8" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +9.0% (80% interval +2.5% to +30.5%)</title></circle><rect x="66.3" y="7.5" width="7" height="7" transform="rotate(45 69.8 11.0)" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="1.5"><title>GMP-implied (unofficial): +9.0%</title></rect></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/511">InCred Holdings Ltd.</a><span class="stage sub">Upcoming · opens 09 Dec</span></td>
+<td>09–11 Dec</td>
+<td>16 Dec</td>
+<td>not announced</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">Rs 0<span class="sub">–</span></td>
+<td class="num">–</td>
+<td><span class="sub">no forecast</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+<tr class="row-upcoming">
+<td class="name"><a href="/ipo/514">Gujarat Victory Forgings Limited</a><span class="stage sub">Upcoming · opens 07 Dec</span></td>
+<td>07–09 Dec</td>
+<td>–</td>
+<td>Rs 142–152</td>
+<td class="num"><span class="sub">not open yet</span></td>
+<td class="num">–</td>
+<td class="num">+24.6%<span class="sub">+8.2% to +55.6%</span></td>
+<td><svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="Listing forecast range"><line x1="55.7" y1="2" x2="55.7" y2="20" stroke="var(--baseline)" stroke-width="1.5"/><rect x="68.5" y="6.0" width="73.9" height="10" rx="4" fill="var(--series-1)" fill-opacity="0.3"><title>Listing: +24.6% (80% interval +8.2% to +55.6%)</title></rect><circle cx="94.1" cy="11.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>Listing: +24.6% (80% interval +8.2% to +55.6%)</title></circle></svg></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+<td><span class="pill none"><i aria-hidden="true">–</i>insufficient evidence</span></td>
+</tr>
+
+</tbody>
+</table></div>
+
+</div>
+<p class="note">Forecasts are statistical estimates from past IPOs: about 1 in 5 outcomes falls outside the 80% interval. The listing outlook bars share one scale, so rows compare directly. Strategy labels are rules-based. GMP is unofficial. Hover a bar for its values.</p>
+
+</main>
+</body>
+</html>

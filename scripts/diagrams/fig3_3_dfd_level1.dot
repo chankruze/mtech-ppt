@@ -1,0 +1,32 @@
+// Figure 3.3 - Level 1 data flow diagram
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.35, ranksep=0.5, pad=0.3, newrank=true];
+  node [fontname="Helvetica", fontsize=10.5, color="#52514e", penwidth=1.1];
+  edge [fontname="Helvetica", fontsize=8.5, color="#52514e", fontcolor="#52514e", arrowsize=0.6];
+  src [shape=box, label="External sources\nBSE, SEBI, InvestorGain, NSE"];
+  p1 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="1.0\nDiscover and\nreconcile IPOs"];
+  p2 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="2.0\nDocument and\nfinancial extraction"];
+  p3 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="3.0\nValuation and\nsentiment analytics"];
+  p4 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="4.0\nBuild point-in-time\ndataset"];
+  p5 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="5.0\nTrain, select and\ncalibrate models"];
+  p6 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="6.0\nForecast and assess\nstrategies"];
+  p7 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="7.0\nReport, notify\nand serve"];
+  p8 [shape=box, style="rounded,filled", fillcolor="#eef4fc", label="8.0\nTrack outcomes and\nevaluate performance"];
+  d1 [shape=record, label="D1 | IPOs, observations, discrepancies"];
+  d2 [shape=record, label="D2 | Documents, pages, financial facts"];
+  d3 [shape=record, label="D3 | GMP, subscription, NSE prices"];
+  d4 [shape=record, label="D4 | Prediction models, artifacts"];
+  d5 [shape=record, label="D5 | Predictions, strategy assessments"];
+  d6 [shape=record, label="D6 | Outcomes, backtests, reports, logs"];
+  usr [shape=box, label="User / channels"];
+  {rank=same; d1; d2; d3;}
+  {rank=same; d4; d5; d6;}
+  src -> p1 [label="raw responses"];
+  p1 -> d1; src -> p2 [label="PDFs"]; d1 -> p2 [label="linked filings"]; p2 -> d2;
+  src -> p3 [label="GMP, bids, prices"]; p3 -> d3; d2 -> p3 [label="facts"];
+  d1 -> p4; d2 -> p4; d3 -> p4 [label="data before listing day"];
+  p4 -> p5 [label="samples"]; p5 -> d4 [label="adopted model"];
+  d4 -> p6; p4 -> p6 [label="features of\nunlisted IPOs"]; p6 -> d5;
+  d5 -> p7; p7 -> usr [label="report, alerts,\ndashboard"]; p7 -> d6 [label="logs"];
+  d3 -> p8 [label="NSE closes"]; d5 -> p8 [label="last forecast\nbefore listing"]; p8 -> d6; d6 -> p7 [label="performance"];
+}

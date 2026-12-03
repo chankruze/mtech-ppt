@@ -1,0 +1,23 @@
+// Figure 3.2 - Context diagram (DFD level 0)
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.5, ranksep=1.0, pad=0.3];
+  node [fontname="Helvetica", fontsize=11, color="#52514e", penwidth=1.1];
+  edge [fontname="Helvetica", fontsize=9, color="#52514e", fontcolor="#52514e", arrowsize=0.7];
+  ex  [shape=box, label="Stock exchanges\n(BSE, NSE archives)"];
+  reg [shape=box, label="Regulator\n(SEBI offer documents)"];
+  agg [shape=box, label="Market aggregator\n(InvestorGain: GMP,\nsubscription)"];
+  llm [shape=box, label="LLM provider\n(Claude, local or API)"];
+  sys [shape=circle, style=filled, fillcolor="#eef4fc", color="#2a78d6", label="0\nIPO Radar\nresearch\nplatform", width=1.9, fixedsize=true];
+  usr [shape=box, label="Investor / analyst"];
+  msg [shape=box, label="Messaging channels\n(Telegram, Slack,\nWhatsApp)"];
+  team[shape=box, label="Other teams\n(model consumers)"];
+  ex -> sys [label="issues, subscription,\nprices, announcements"];
+  reg -> sys [label="DRHP / RHP PDFs"];
+  agg -> sys [label="GMP, issue details"];
+  sys -> llm [label="selected RHP pages"];
+  llm -> sys [label="JSON findings\nwith quotes"];
+  usr -> sys [label="watchlist, send-now,\nqueries"];
+  sys -> usr [label="dashboard, profile,\nforecasts"];
+  sys -> msg [label="daily report, alerts,\nperformance reports"];
+  sys -> team [label="model JSON +\npredictor.py"];
+}

@@ -1,0 +1,30 @@
+// Figure 3.5 - Deployment diagram
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.6, pad=0.3, compound=true];
+  node [shape=box, style="rounded,filled", fillcolor="white", fontname="Helvetica", fontsize=10.5, color="#52514e"];
+  edge [fontname="Helvetica", fontsize=8.5, color="#52514e", fontcolor="#52514e", arrowsize=0.6];
+  subgraph cluster_mac {
+    label="Developer Mac (macOS)"; style="rounded,filled"; fillcolor="#f4f4f1"; color="#898781";
+    build [label="release.sh\nbuild linux/amd64 image\n(tagged with git SHA)"];
+    bsec  [label="launchd: BSE collector\n(office2 IP is blocked by BSE)"];
+    llm   [label="launchd: AI job runner\nClaude Code, approve / skip"];
+  }
+  subgraph cluster_srv {
+    label="office2 server (Ubuntu, Intel Xeon X5470, Docker)"; style="rounded,filled"; fillcolor="#eef4fc"; color="#2a78d6";
+    cron [label="cron: 14 scheduled entries\n(cron_job.sh, flock)"];
+    app  [label="app container\nTyper CLI ipo-intelligence\n(one-shot jobs)"];
+    web  [label="web container\nuvicorn + FastAPI\n127.0.0.1:8765"];
+    pg   [label="postgres:16-alpine\n(volume)", shape=cylinder, fillcolor="#fff6ef", color="#eb6834"];
+  }
+  edge_ [label="Edge server\nnginx, Let's Encrypt TLS\niporadio.geekofia.in", fillcolor="#fff6ef"];
+  user  [label="Browser\n(HTTP Basic auth)"];
+  tg    [label="Telegram / Slack /\nWhatsApp APIs"];
+  pub   [label="Public sources\n(InvestorGain, SEBI,\nNSE archives)"];
+  build -> app [label="docker save | ssh |\ndocker load"];
+  bsec -> pg [label="SSH tunnel"];
+  llm -> pg [label="SSH tunnel:\nfetch jobs, store results"];
+  cron -> app; app -> pg; web -> pg;
+  app -> pub [label="HTTPS (polite)"];
+  app -> tg [label="report, alerts"];
+  user -> edge_ [label="HTTPS"]; edge_ -> web [label="reverse proxy"];
+}

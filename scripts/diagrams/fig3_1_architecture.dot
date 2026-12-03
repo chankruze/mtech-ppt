@@ -1,0 +1,55 @@
+// Figure 3.1 - System architecture of IPO Radar (layered, top to bottom)
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.3, ranksep=0.45, pad=0.3, bgcolor="white", newrank=true];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#52514e", penwidth=1.1];
+  edge  [color="#52514e", arrowsize=0.7, penwidth=1.0];
+
+  subgraph cluster_src {
+    label="Layer 1 - Public data sources"; style="rounded,filled"; fillcolor="#eef4fc"; color="#2a78d6";
+    bse  [label="BSE IPO API\nissues, subscription,\ndocument register"];
+    sebi [label="SEBI filings\nDRHP / RHP /\nProspectus PDFs"];
+    ig   [label="InvestorGain\nissue details, GMP,\nday-wise subscription"];
+    nse  [label="NSE archives\nbhavcopies, index closes,\nannouncements RSS"];
+  }
+
+  subgraph cluster_ing {
+    label="Layer 2 - Acquisition and ingestion"; style="rounded,filled"; fillcolor="#f4f4f1"; color="#898781";
+    col    [label="Collectors\npolite HTTP client: rate limit,\nretries, hard stop on 403/429"];
+    snap   [label="Raw snapshot store\ncontent-addressed\n(SHA-256, gzip)"];
+    ingest [label="Ingest and reconcile\nentity resolution, source\nhierarchy, discrepancies"];
+  }
+
+  db [label="PostgreSQL 16\n41 tables, Alembic migrations 0001-0031", shape=cylinder, fillcolor="#fff6ef", color="#eb6834"];
+
+  subgraph cluster_eng {
+    label="Layer 3 - Analysis engines"; style="rounded,filled"; fillcolor="#f4f4f1"; color="#898781";
+    doc   [label="Document intelligence\nPDF page index, table\nextraction, identity checks"];
+    sent  [label="Sentiment engine\nGMP analytics,\nsubscription demand"];
+    ai    [label="AI research analyst\nLLM, citation-verified\nfindings (runs on Mac)"];
+    pred  [label="Prediction engine\nridge, conformal quantile,\nGMP blend, logistic"];
+    fin   [label="Financial and valuation\nratios, listed peers,\nsector-aware multiples"];
+    strat [label="Strategy engine\nrules-based, traced\nevidence, 5 strategies"];
+    bt    [label="Backtesting and tracking\nwalk-forward, live\nscoring, outcomes"];
+  }
+
+  subgraph cluster_out {
+    label="Layer 4 - Outputs"; style="rounded,filled"; fillcolor="#eef4fc"; color="#2a78d6";
+    rep   [label="Daily report\ntext, Telegram HTML,\nPDF with charts"];
+    notif [label="Notifications\nTelegram, Slack,\nWhatsApp"];
+    web   [label="Web dashboard\nFastAPI + Jinja2,\nHTTPS, Basic auth"];
+    art   [label="Model artifacts\nJSON + standalone\npredictor.py"];
+  }
+
+  {rank=same; bse; sebi; ig; nse;}
+  {rank=same; col; snap; ingest;}
+  {rank=same; doc; sent; ai; pred;}
+  {rank=same; fin; strat; bt;}
+  {rank=same; rep; notif; web; art;}
+
+  bse -> col; sebi -> col; ig -> col; nse -> col;
+  col -> snap -> ingest;
+  ingest -> db;
+  db -> doc; db -> sent; db -> ai; db -> pred;
+  doc -> fin; sent -> strat; pred -> strat; fin -> strat; ai -> strat [style=dashed]; pred -> bt;
+  strat -> rep; rep -> notif; bt -> web; pred -> art;
+}

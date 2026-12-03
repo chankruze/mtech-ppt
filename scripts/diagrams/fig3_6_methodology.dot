@@ -1,0 +1,20 @@
+// Figure 3.6 - Methodology flow
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.28, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="white", fontname="Helvetica", fontsize=11, color="#52514e", width=3.6];
+  edge [color="#52514e", arrowsize=0.6];
+  s  [label="Start", shape=oval, fillcolor="#eef4fc", width=1.2];
+  a  [label="1. Data acquisition\nBSE, SEBI, InvestorGain, NSE archives"];
+  b  [label="2. Ingestion and reconciliation\nsnapshots, entity resolution, source hierarchy"];
+  c  [label="3. Document and financial extraction\nRHP tables, identity checks, metrics"];
+  d  [label="4. Point-in-time feature engineering\nonly data dated before the listing day"];
+  e  [label="5. Candidate models\nmean, GMP, valuation baselines; ridge,\nconformal quantile, GMP blend; +fundamentals"];
+  f  [label="6. Walk-forward evaluation\nexpanding window, blocks of 30 IPOs,\nonly outcomes observable before each block"];
+  g  [label="7. Model selection and calibration\nadopt only if it beats every baseline;\nwiden undercovering intervals; Platt vs logistic"];
+  h  [label="8. Daily forecasts and strategy assessments\n7 horizons, 80% intervals, P(below issue)"];
+  i  [label="9. Reporting and delivery\nPDF, Telegram, Slack, dashboard"];
+  j  [label="10. Outcome tracking and weekly retraining\nlive scoring against NSE prices"];
+  t  [label="End", shape=oval, fillcolor="#eef4fc", width=1.2];
+  s -> a -> b -> c -> d -> e -> f -> g -> h -> i -> j -> t;
+  j -> e [style=dashed, constraint=false, label=" weekly", fontname="Helvetica", fontsize=9];
+}

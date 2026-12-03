@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Announcements · IPO Radar</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2; --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e;
+  --text-muted: #898781; --grid: #e1e0d9; --baseline: #c3c2b7; --border: #e1e0d9;
+  --series-1: #2a78d6; --series-2: #eb6834; --link: #1a4f8b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+    --text-muted: #898781; --grid: #2c2c2a; --baseline: #383835; --border: #2c2c2a;
+    --series-1: #3987e5; --series-2: #d95926; --link: #7fb2f0;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+header { display: flex; gap: 1.2rem; align-items: baseline; padding: .7rem 1.2rem;
+         border-bottom: 1px solid var(--border); background: var(--surface-1); }
+header b { font-size: 1.05rem; }
+header a { color: var(--text-secondary); text-decoration: none; }
+header a:hover { color: var(--text-primary); }
+main { max-width: 1520px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
+.ribbon { background: var(--surface-1); color: var(--text-secondary); font-size: .8rem;
+          text-align: center; padding: .35rem 1rem; border-bottom: 1px solid var(--border); }
+.title-row { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.title-row .note { margin-left: auto; }
+.table-wrap { overflow-x: auto; }
+table.ipos td, table.ipos th { white-space: nowrap; }
+table.ipos td.name { white-space: normal; min-width: 14rem; }
+table.ipos tbody tr:hover { background: var(--surface-0); }
+/* bidding open: a light green tint; bidding closed (awaiting listing): greyed out */
+table.ipos tr.row-open td { background: rgba(12, 163, 12, .09); }
+table.ipos tr.row-open:hover td { background: rgba(12, 163, 12, .15); }
+table.ipos tr.row-closed td { opacity: .55; }
+table.ipos th { position: sticky; top: 0; background: var(--surface-1); }
+.sub { display: block; color: var(--text-muted); font-size: .8rem; }
+.stage { display: block; margin-top: .15rem; font-size: .78rem; color: var(--text-secondary); }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .5rem;
+        border-radius: 99px; border: 1px solid var(--border); font-size: .82rem; }
+.pill i { font-style: normal; font-weight: 700; }
+.pill.good i { color: #0ca30c; } .pill.warning i { color: #fab219; }
+.pill.critical i { color: #d03b3b; } .pill.none i { color: var(--text-muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .8rem; color: var(--text-secondary);
+          margin-bottom: .6rem; }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+               background: var(--series-1); vertical-align: middle; }
+.legend .bar { display: inline-block; width: 18px; height: 8px; border-radius: 4px;
+               background: var(--series-1); opacity: .3; vertical-align: middle; }
+.legend .diamond { display: inline-block; width: 7px; height: 7px; background: var(--series-2);
+                   transform: rotate(45deg); vertical-align: middle; }
+.legend .zero { display: inline-block; width: 2px; height: 12px; background: var(--baseline);
+                vertical-align: middle; }
+a { color: var(--link); }
+.note { color: var(--text-muted); font-size: .85rem; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+        padding: .9rem 1.1rem; margin: .9rem 0; }
+h1 { font-size: 1.35rem; margin: .4rem 0; } h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--grid);
+         vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: .85rem; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 0 .45rem; border-radius: 99px; font-size: .8rem;
+       border: 1px solid var(--border); color: var(--text-secondary); }
+ul { margin: .3rem 0; padding-left: 1.2rem; } li { margin: .15rem 0; }
+.charts svg { max-width: 100%; height: auto; display: block; margin: .4rem 0; }
+details summary { cursor: pointer; }
+form.push { margin-left: auto; }
+button { font: inherit; padding: .25rem .7rem; border-radius: 6px; cursor: pointer;
+         border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+button:hover { border-color: var(--text-muted); }
+.flash { background: var(--surface-1); border: 1px solid var(--series-1); border-radius: 6px;
+         padding: .45rem .8rem; }
+input[type=text] { font: inherit; padding: .2rem .4rem; border-radius: 6px;
+         border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="ribbon" role="note"><span aria-hidden="true">ⓘ</span> Research material compiled from public filings and third-party sources. Not investment advice, not a recommendation to apply for, buy or sell any security.</div>
+<header><b>IPO Radar</b><a href="/">Today</a><a href="/performance">Performance</a><a href="/watchlist">Watchlist</a><a href="/announcements">Announcements</a><a href="/models">Models</a>
+<form method="post" action="/send-report" class="push" onsubmit="return confirm('Send the daily report to Telegram and Slack now?')">
+<input type="hidden" name="csrf" value="98077c0e79bf9de80aea87ee48c7dd0993d1a110dfca2b5fac5ee3f9584d5751"><button type="submit">Send report now</button></form></header>
+<main>
+
+
+<h1>Corporate announcements</h1>
+<div class="card">
+<table><thead><tr><th>Published</th><th>Company</th><th>Category</th><th>Subject</th></tr></thead><tbody>
+
+<tr><td>03 Dec 15:58</td>
+<td><a href="/ipo/445">Symbiotec Pharmalab</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SYMBIOTEC_03122026155701_Intimation_-_Plant_Visit_Indore.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>03 Dec 15:46</td>
+<td><a href="/ipo/406">Nityas Gems &amp; Jewellery</a></td>
+<td><span class="tag">results</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/NITYAS2026_03122026153927_Outcome_of_Board_Meeting_-_Revised.pdf">Outcome of Board Meeting</a></td></tr>
+
+<tr><td>03 Dec 15:33</td>
+<td><a href="/ipo/445">Symbiotec Pharmalab</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27545_WebXMLFile_20261203_153309183.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>03 Dec 14:35</td>
+<td><a href="/ipo/392">Crystal Crop Protection</a></td>
+<td><span class="tag">legal</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_27746_WebXMLFile_20261203_143552544.xml">Pendency of any litigation(s) or dispute(s)-(Sub-para 8-Para B)</a></td></tr>
+
+<tr><td>03 Dec 14:33</td>
+<td><a href="/ipo/392">Crystal Crop Protection</a></td>
+<td><span class="tag">legal</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/crystalcrop_03122026142240_Intimation_to_stock_exchange_Insurance_Matter.pdf">Pendency of Litigation(s)/dispute(s) or the outcome impacting the Company</a></td></tr>
+
+<tr><td>03 Dec 14:13</td>
+<td><a href="/ipo/490">Powerica</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_17365_WebXMLFile_20261203_141356528.xml">Notice Of Shareholders Meetings-XBRL</a></td></tr>
+
+<tr><td>03 Dec 14:06</td>
+<td><a href="/ipo/490">Powerica</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PowericaNSE_03122026140437_Intimation_postal_ballotsigned.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>03 Dec 14:03</td>
+<td><a href="/ipo/392">Crystal Crop Protection</a></td>
+<td><span class="tag">board meeting</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/PRIOR_INTIMATION_27746_WebXMLFile_20261203_140336173.xml">Board Meeting Intimation</a></td></tr>
+
+<tr><td>03 Dec 12:33</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/VEEGALAND_03122026123328_Intimation_under_30_of_SEBI_LODR_SD.pdf">Copy of Newspaper Publication</a></td></tr>
+
+<tr><td>03 Dec 12:29</td>
+<td><a href="/ipo/428">Manipal Payment and Identity Solutions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26431_WebXMLFile_20261203_122921920.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>03 Dec 12:17</td>
+<td><a href="/ipo/428">Manipal Payment and Identity Solutions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26431_WebXMLFile_20261203_121708682.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>03 Dec 11:30</td>
+<td><a href="/ipo/428">Manipal Payment and Identity Solutions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MANIPALCARDSIPO_03122026113037_Covering_Letter_Site_visit.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>03 Dec 11:25</td>
+<td><a href="/ipo/499">Clean Max Enviro Energy Solutions</a></td>
+<td><span class="tag">press release</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CLEANMAX_03122026112532_SEInPR.pdf">Press Release</a></td></tr>
+
+<tr><td>03 Dec 11:25</td>
+<td><a href="/ipo/428">Manipal Payment and Identity Solutions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MANIPALCARDSIPO_03122026112516_Covering_Letter_Share_India_Securities_Conference.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>03 Dec 11:03</td>
+<td><a href="/ipo/455">Shiprocket</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26082_WebXMLFile_20261203_110327366.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>03 Dec 10:49</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEL2012_03122026104908_AELCoveringletterPostEGMnoticedispatchadvt03122026Signed.pdf">Copy of Newspaper Publication</a></td></tr>
+
+<tr><td>02 Dec 21:04</td>
+<td><a href="/ipo/505">Amagi Media Labs</a></td>
+<td><span class="tag">corporate event</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_26604_WebXMLFile_20261202_210436065.xml">Options to purchase securities ESOPS (Sub-para 10-Para B)</a></td></tr>
+
+<tr><td>02 Dec 20:57</td>
+<td><a href="/ipo/505">Amagi Media Labs</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AMAGI_02122026205749_ESOPAllotment.pdf">Options to purchase securities</a></td></tr>
+
+<tr><td>02 Dec 20:37</td>
+<td><a href="/ipo/402">Bonfiglioli Transmissions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27862_WebXMLFile_20261202_203708727.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>02 Dec 20:36</td>
+<td><a href="/ipo/402">Bonfiglioli Transmissions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27862_WebXMLFile_20261202_203638821.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>02 Dec 20:32</td>
+<td><a href="/ipo/402">Bonfiglioli Transmissions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27862_WebXMLFile_20261202_203255431.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>02 Dec 20:18</td>
+<td><a href="/ipo/416">Adroit Industries</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ADROIT_02122026201645_Intimation_of_Investor_Meet.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>02 Dec 20:18</td>
+<td><a href="/ipo/402">Bonfiglioli Transmissions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/BONFIGLIOLI_02122026201714_Factoryviststockexchangeintimation.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>02 Dec 19:02</td>
+<td><a href="/ipo/404">Fusion CX</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/FUSIONCX_02122026190123_IntimationregardingchangeofCINFusionCX.pdf">Updates</a></td></tr>
+
+<tr><td>02 Dec 18:50</td>
+<td><a href="/ipo/499">Clean Max Enviro Energy Solutions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CLEANMAX_02122026183932_Intimation_Outcome_of_RMC.pdf">Giving guarantees/indemnity/ becoming a surety for third party</a></td></tr>
+
+<tr><td>02 Dec 18:13</td>
+<td><a href="/ipo/455">Shiprocket</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SHIPROCKET2011_02122026181318_SE_Investor_Meet_-10122026_signed.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>02 Dec 17:53</td>
+<td><a href="/ipo/475">Knack Packaging</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/KNACK_6101_02122026175239_INTIMATIONREG30.pdf">General Updates</a></td></tr>
+
+<tr><td>02 Dec 17:51</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_27034_WebXMLFile_20261202_175122736.xml">Acquisition of &#39;to be incorporated companies&#39;-XBRL</a></td></tr>
+
+<tr><td>02 Dec 17:50</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_27034_WebXMLFile_20261202_175022594.xml">Acquisition of &#39;to be incorporated companies&#39;-XBRL</a></td></tr>
+
+<tr><td>02 Dec 17:47</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ELEVATE_02122026174706_SE_Intimation_COI_Infraschool_2_and_5_Signed.pdf">Acquisition</a></td></tr>
+
+<tr><td>02 Dec 17:38</td>
+<td><a href="/ipo/462">Ardee Industries</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ARDEE321_02122026173832_srse_02122026.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>02 Dec 17:18</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">corporate event</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_27602_WebXMLFile_20261202_171833638.xml">Product launch (Sub-para 3-Para B)</a></td></tr>
+
+<tr><td>02 Dec 17:13</td>
+<td><a href="/ipo/299">PhysicsWallah</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_25642_WebXMLFile_20261202_171352920.xml">Acquisition (including agreement to acquire)-XBRL</a></td></tr>
+
+<tr><td>02 Dec 17:12</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/AIATOP_27602_WebXMLFile_20261202_171251080.xml">Actions initiated/taken or orders passed-XBRL</a></td></tr>
+
+<tr><td>02 Dec 17:07</td>
+<td><a href="/ipo/299">PhysicsWallah</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_25642_WebXMLFile_20261202_170659373.xml">Acquisition (including agreement to acquire)-XBRL</a></td></tr>
+
+<tr><td>02 Dec 17:04</td>
+<td><a href="/ipo/392">Crystal Crop Protection</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_27746_WebXMLFile_20261202_170441300.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>02 Dec 16:55</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">corporate event</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/VEEGALAND_02122026165509_Sarovar_Intimation_under_30_of_SEBI_LODR_SD.pdf">Product launch</a></td></tr>
+
+<tr><td>02 Dec 16:52</td>
+<td><a href="/ipo/482">CMR Green Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CMRGREEN_02122026164940_Kfin_Addresschange.pdf">Updates</a></td></tr>
+
+<tr><td>02 Dec 16:49</td>
+<td><a href="/ipo/392">Crystal Crop Protection</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/crystalcrop_02122026164806_Intimation_Letter_SMP_Appointment.pdf">Change in Management</a></td></tr>
+
+<tr><td>02 Dec 16:47</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/VEEGALAND_02122026164727_Intimation_under_30_of_SEBI_LODR_SD.pdf">Action(s) taken or orders passed</a></td></tr>
+
+<tr><td>02 Dec 16:33</td>
+<td><a href="/ipo/453">Horizon Industrial Parks</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/HORIZON_02122026163253_HIPL.pdf">Updates</a></td></tr>
+
+<tr><td>02 Dec 16:27</td>
+<td><a href="/ipo/425">Hero Motors</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PROJECTOMA_02122026162527_Intimation_Change_in_CIN_of_Hero_Motors_Limited.pdf">General Updates</a></td></tr>
+
+<tr><td>02 Dec 16:18</td>
+<td><a href="/ipo/398">Jio Platforms</a></td>
+<td><span class="tag">press release</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/JPL2026_02122026161729_SE02122026.pdf">Press Release</a></td></tr>
+
+<tr><td>02 Dec 16:07</td>
+<td><a href="/ipo/469">Lohia Corp</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/LOHIA2023_02122026160642_Investor_Meet.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>02 Dec 16:03</td>
+<td><a href="/ipo/490">Powerica</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PowericaNSE_02122026160227_Response_to_NSE01122026.pdf">General Updates</a></td></tr>
+
+<tr><td>02 Dec 15:51</td>
+<td><a href="/ipo/444">Annu Projects</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ANNU2025_02122026154959_VodafoneAPLAnnouncementDec022026.pdf">General Updates</a></td></tr>
+
+<tr><td>02 Dec 15:20</td>
+<td><a href="/ipo/424">Jindal Supreme</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_27467_WebXMLFile_20261202_152042355.xml">Acquisition of &#39;to be incorporated companies&#39;-XBRL</a></td></tr>
+
+<tr><td>02 Dec 15:18</td>
+<td><a href="/ipo/457">Milky Mist Dairy Food</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MILKYMIST_02122026151819_intimationonkotaksecuritiesconference.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>02 Dec 15:18</td>
+<td><a href="/ipo/457">Milky Mist Dairy Food</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26578_WebXMLFile_20261202_151815966.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>02 Dec 15:17</td>
+<td><a href="/ipo/424">Jindal Supreme</a></td>
+<td><span class="tag">results</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/JINDALSUPREME_02122026151651_Reg_30_intmation_BM_outcom.pdf">Outcome of Board Meeting</a></td></tr>
+
+<tr><td>02 Dec 13:32</td>
+<td><a href="/ipo/395">SFC Environmental Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/COMPLIANCE_SFC_02122026133046_Volume_Movement_Letter_Reply_Signed.pdf">General Updates</a></td></tr>
+
+<tr><td>02 Dec 12:36</td>
+<td><a href="/ipo/437">Pranav Constructions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PCPL_02122026123544_Intimation_under_Reg_30_Intimation_for_RTA_Address_Change.pdf">General Updates</a></td></tr>
+
+<tr><td>02 Dec 12:24</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_27602_WebXMLFile_20261202_122451779.xml">Notice Of Shareholders Meetings-XBRL</a></td></tr>
+
+<tr><td>02 Dec 11:56</td>
+<td><a href="/ipo/427">Veegaland Developers</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/VEEGALAND_02122026115617_Intimation_under_30_of_SEBI_LODR_SD.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>02 Dec 11:42</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEL2012_02122026114123_AELCoveringletterPreEGMnoticedispatchadvt02122026.pdf">Copy of Newspaper Publication</a></td></tr>
+
+<tr><td>01 Dec 21:38</td>
+<td><a href="/ipo/464">Juniper Green Energy</a></td>
+<td><span class="tag">corporate event</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_26430_WebXMLFile_20261201_213835597.xml">Options to purchase securities ESOPS (Sub-para 10-Para B)</a></td></tr>
+
+<tr><td>01 Dec 21:37</td>
+<td><a href="/ipo/464">Juniper Green Energy</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/ALTERATION_OF_CAPITAL_AND_FUND_RAISING_26430_WebXMLFile_20261201_213747741.xml">Alteration Of Capital and Fund Raising-XBRL</a></td></tr>
+
+<tr><td>01 Dec 21:32</td>
+<td><a href="/ipo/299">PhysicsWallah</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/NEAPSPW_01122026213237_IntimAcqFAQSigned.pdf">Updates</a></td></tr>
+
+<tr><td>01 Dec 20:28</td>
+<td><a href="/ipo/299">PhysicsWallah</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/NEAPSPW_01122026202834_IntimationAcquisitionsSigned.pdf">Acquisition</a></td></tr>
+
+<tr><td>01 Dec 20:18</td>
+<td><a href="/ipo/477">CSM Technologies</a></td>
+<td><span class="tag">press release</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CSMTECH_01122026201755_CSM_Press_Release_Malawi.pdf">Press Release</a></td></tr>
+
+<tr><td>01 Dec 19:32</td>
+<td><a href="/ipo/391">Mahanadi Coalfields</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MCL_2026_01122026193026_MCL-Production_of_MCL_Aprl_26_to_Nov_26__1_.pdf">General Updates</a></td></tr>
+
+<tr><td>01 Dec 19:27</td>
+<td><a href="/ipo/504">Shadowfax Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/9900590024_01122026192659_Newspaper_advertisement_of_Postal_Ballot_Notice-_December.pdf">Copy of Newspaper Publication</a></td></tr>
+
+<tr><td>01 Dec 19:17</td>
+<td><a href="/ipo/506">Bharat Coking Coal</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_26251_WebXMLFile_20261201_191705565.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>01 Dec 19:14</td>
+<td><a href="/ipo/462">Ardee Industries</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27035_WebXMLFile_20261201_191403969.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 19:12</td>
+<td><a href="/ipo/506">Bharat Coking Coal</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/BCCL_01122026191215_Change_in_SMP_Joining_signed.pdf">Change in Management</a></td></tr>
+
+<tr><td>01 Dec 19:03</td>
+<td><a href="/ipo/453">Horizon Industrial Parks</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27595_WebXMLFile_20261201_190310531.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 19:01</td>
+<td><a href="/ipo/462">Ardee Industries</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ARDEE321_01122026190057_Intimation_of_Schedule_of_Analyst_04122026.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 18:55</td>
+<td><a href="/ipo/462">Ardee Industries</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ARDEE321_01122026185535_33rd_Annual_General_Meeting_of_the_Company.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>01 Dec 18:34</td>
+<td><a href="/ipo/480">Turtlemint Fintech Solutions</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/TURTLEMINT_01122026183358_Intimationletter01122026signed.pdf">Updates</a></td></tr>
+
+<tr><td>01 Dec 18:34</td>
+<td><a href="/ipo/466">Manipal Health Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/9632000477_01122026183348_Signed_Reg_30_Intimation_-_Completion.pdf">General Updates</a></td></tr>
+
+<tr><td>01 Dec 18:28</td>
+<td><a href="/ipo/478">Waterways Leisure Tourism</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CORDELIA_01122026182704_Intimation_Investor_Meet_Update.pdf">Updates</a></td></tr>
+
+<tr><td>01 Dec 18:26</td>
+<td><a href="/ipo/464">Juniper Green Energy</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/JGEL2025_01122026182639_2026_12_1_Regulation_30_JGEL_ESOP_Allotment.pdf">ESOP/ESOS/ESPS</a></td></tr>
+
+<tr><td>01 Dec 18:11</td>
+<td><a href="/ipo/453">Horizon Industrial Parks</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/HORIZON_01122026175452_HIPL_InvestorMeet_11226.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 18:11</td>
+<td><a href="/ipo/461">LEAP India</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/LEAPINDIA_01122026181049_Presentation_01-12-2026.pdf">Investor Presentation</a></td></tr>
+
+<tr><td>01 Dec 18:04</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEL2012_01122026180237_AELEGMnoticeSIGNEDNSE.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>01 Dec 17:58</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_27082_WebXMLFile_20261201_175856367.xml">Notice Of Shareholders Meetings-XBRL</a></td></tr>
+
+<tr><td>01 Dec 17:55</td>
+<td><a href="/ipo/499">Clean Max Enviro Energy Solutions</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_26750_WebXMLFile_20261201_175534684.xml">Amalgamation OR Merger-XBRL</a></td></tr>
+
+<tr><td>01 Dec 17:55</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEL2012_01122026175442_AELEGMnoticeSIGNED.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>01 Dec 17:50</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">results</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEL2012_01122026174929_AELOutcomeofBM01122026SIGNED.pdf">Outcome of Board Meeting</a></td></tr>
+
+<tr><td>01 Dec 17:50</td>
+<td><a href="/ipo/499">Clean Max Enviro Energy Solutions</a></td>
+<td><span class="tag">results</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CLEANMAX_01122026174524_Reg_30_Merger_Intimation.pdf">Outcome of Board Meeting</a></td></tr>
+
+<tr><td>01 Dec 17:43</td>
+<td><a href="/ipo/448">Augmont Enterprises</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_27082_WebXMLFile_20261201_174342852.xml">Notice Of Shareholders Meetings-XBRL</a></td></tr>
+
+<tr><td>01 Dec 17:40</td>
+<td><a href="/ipo/297">Tenneco Clean Air</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/TENNECO_01122026173911_ESG_Rating_Intimation_NSE_Sustainability_Signed.pdf">General Updates</a></td></tr>
+
+<tr><td>01 Dec 17:31</td>
+<td><a href="/ipo/430">Steamhouse</a></td>
+<td><span class="tag">orders</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_26443_WebXMLFile_20261201_173132662.xml">Bagging/Receiving of orders/contracts  (Sub-para 4-Para B)</a></td></tr>
+
+<tr><td>01 Dec 17:28</td>
+<td><a href="/ipo/430">Steamhouse</a></td>
+<td><span class="tag">orders</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CAVAIBHAVGATTANI_01122026172824_Announcement-30_Jambusar.pdf">Bagging/Receiving of orders/contracts</a></td></tr>
+
+<tr><td>01 Dec 17:27</td>
+<td><a href="/ipo/395">SFC Environmental Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/COMPLIANCE_SFC_01122026172645_SFC_Earnings_Call_Transcript_Intimation_Signed.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 17:15</td>
+<td><a href="/ipo/292">Meesho</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MEESHO_01122026171549_KFin_change_in_CO_address_-_Intimaton.pdf">General Updates</a></td></tr>
+
+<tr><td>01 Dec 17:07</td>
+<td><a href="/ipo/430">Steamhouse</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26443_WebXMLFile_20261201_170732372.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 17:05</td>
+<td><a href="/ipo/430">Steamhouse</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/CAVAIBHAVGATTANI_01122026170455_Announcement-30_Intimation.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 16:57</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27034_WebXMLFile_20261201_165713810.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 16:55</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ELEVATE_01122026165013_SE_Intimation_Site_Visit_Signed.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 15:53</td>
+<td><a href="/ipo/410">Acevector</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SNAPDEAL_01122026155040_Newspaper_Publication_of_Corrigendum_Ace_Vector_Limited_19th_AGM_Signed.pdf">Copy of Newspaper Publication</a></td></tr>
+
+<tr><td>01 Dec 15:27</td>
+<td><a href="/ipo/441">ESDS Software Solution</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ESDS_01122026152634_ESDS_Proceeding_BSE_NSE_Intimation.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>01 Dec 15:23</td>
+<td><a href="/ipo/429">LCC Projects</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_25481_WebXMLFile_20261201_152329694.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>01 Dec 15:07</td>
+<td><a href="/ipo/429">LCC Projects</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_25481_WebXMLFile_20261201_150757031.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>01 Dec 15:07</td>
+<td><a href="/ipo/429">LCC Projects</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/LCCPROJECTS_01122026150208_Reg_30_Change_of__SMP_01122026_SIGNED.pdf">Cessation</a></td></tr>
+
+<tr><td>01 Dec 15:06</td>
+<td><a href="/ipo/472">SBI Funds Management</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SBIMF2026_01122026150606_Analyst_meet_intimation_-_08_December_Sd.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 15:03</td>
+<td><a href="/ipo/472">SBI Funds Management</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_28189_WebXMLFile_20261201_150337798.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 15:00</td>
+<td><a href="/ipo/429">LCC Projects</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/LCCPROJECTS_01122026150037_Reg_30_Change_of__SMP_01122026_SIGNED.pdf">Appointment</a></td></tr>
+
+<tr><td>01 Dec 14:47</td>
+<td><a href="/ipo/469">Lohia Corp</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26752_WebXMLFile_20261201_144745116.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 14:43</td>
+<td><a href="/ipo/399">Paras Healthcare</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_24195_WebXMLFile_20261201_144307949.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 14:39</td>
+<td><a href="/ipo/399">Paras Healthcare</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PARASHEALTH_01122026143844_Schedule_of_Investor_meet_Dec_04_2026.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 14:00</td>
+<td><a href="/ipo/286">Park Medi World</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_25783_WebXMLFile_20261201_140006200.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 13:57</td>
+<td><a href="/ipo/286">Park Medi World</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PARKMEDIWORLD2025_01122026135742_investormeeting01122026.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 13:22</td>
+<td><a href="/ipo/423">SS Retail</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SSRETAIL_01122026132150_Disclosure7_01122026.pdf">Updates</a></td></tr>
+
+<tr><td>01 Dec 13:20</td>
+<td><a href="/ipo/506">Bharat Coking Coal</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/BCCL_01122026132006_Production_Report_Nov_signed.pdf">Monthly Business Updates</a></td></tr>
+
+<tr><td>01 Dec 12:44</td>
+<td><a href="/ipo/304">Orkla India</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ORKLA2025_01122026124419_SIGNEDcmdseintimation.pdf">Investor Presentation</a></td></tr>
+
+<tr><td>01 Dec 12:12</td>
+<td><a href="/ipo/290">Aequs</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEQUSLIMITED_01122026121053_Intimation_Alteration_of_MOA.pdf">Amendment to AOA/MOA</a></td></tr>
+
+<tr><td>01 Dec 12:05</td>
+<td><a href="/ipo/290">Aequs</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AEQUSLIMITED_01122026120452_Intimation_Filing_of_Order_with_ROC.pdf">Amalgamation/Merger</a></td></tr>
+
+<tr><td>01 Dec 12:03</td>
+<td><a href="/ipo/502">Aye Finance</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_25022_WebXMLFile_20261201_120331732.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>01 Dec 11:54</td>
+<td><a href="/ipo/502">Aye Finance</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/AYEFINANCE_01122026115416_AYE_Intimation.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>01 Dec 11:49</td>
+<td><a href="/ipo/304">Orkla India</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ORKLA2025_01122026114901_SIGNEDrta.pdf">Updates</a></td></tr>
+
+<tr><td>01 Dec 10:56</td>
+<td><a href="/ipo/506">Bharat Coking Coal</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/BCCL_01122026105635_Superanuuation_SMP_SIGNED.pdf">Change in Management</a></td></tr>
+
+<tr><td>01 Dec 09:27</td>
+<td><a href="/ipo/286">Park Medi World</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_25783_WebXMLFile_20261201_092732994.xml">Product launch (Sub-para 3-Para B)</a></td></tr>
+
+<tr><td>01 Dec 09:22</td>
+<td><a href="/ipo/286">Park Medi World</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PARKMEDIWORLD2025_01122026092144_intimation01122026.pdf">Product launch</a></td></tr>
+
+<tr><td>30 Nov 21:16</td>
+<td><a href="/ipo/300">Pine Labs</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/PINELABS_30112026211612_IntimationESOP.pdf">ESOP/ESOS/ESPS</a></td></tr>
+
+<tr><td>30 Nov 20:23</td>
+<td><a href="/ipo/410">Acevector</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SNAPDEAL_30112026202028_AceVector_Intimation_for_Corrigendum_of_19th_AGM_Notice_Signed.pdf">Corrigendum</a></td></tr>
+
+<tr><td>30 Nov 19:59</td>
+<td><a href="/ipo/504">Shadowfax Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_26434_WebXMLFile_20261130_195931349.xml">Notice Of Shareholders Meetings-XBRL</a></td></tr>
+
+<tr><td>30 Nov 19:55</td>
+<td><a href="/ipo/413">Orient Cables</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ORIENTCABLES_30112026194720_intimationtostockexchangeforesopratification.pdf">Updates</a></td></tr>
+
+<tr><td>30 Nov 19:40</td>
+<td><a href="/ipo/504">Shadowfax Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/9900590024_30112026193930_Reg_30_disclosure__PB_notice.pdf">Shareholders meeting</a></td></tr>
+
+<tr><td>30 Nov 19:13</td>
+<td><a href="/ipo/506">Bharat Coking Coal</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_26251_WebXMLFile_20261130_191333822.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>30 Nov 18:23</td>
+<td><a href="/ipo/506">Bharat Coking Coal</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/BCCL_30112026182246_Extension_of_Addnl_Charge_of_Director__HR__signed.pdf">Change in Director(s)</a></td></tr>
+
+<tr><td>30 Nov 17:57</td>
+<td><a href="/ipo/288">Wakefit Innovations</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/WAKEFIT2025_30112026175712_SE_SMP.pdf">Cessation</a></td></tr>
+
+<tr><td>30 Nov 17:56</td>
+<td><a href="/ipo/422">Sonaselection India</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SONA_ROID_105383_KMP_Doc.zip">Resignation of Director/KMP/SMP</a></td></tr>
+
+<tr><td>30 Nov 17:56</td>
+<td><a href="/ipo/422">Sonaselection India</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_27491_WebXMLFile_20261130_175644190.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>30 Nov 17:53</td>
+<td><a href="/ipo/422">Sonaselection India</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SONASELECTION_30112026175142_Intimation_regarding_change_in_Senior_Management_Personnel.pdf">Resignation</a></td></tr>
+
+<tr><td>30 Nov 17:48</td>
+<td><a href="/ipo/288">Wakefit Innovations</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_26417_WebXMLFile_20261130_174821249.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>30 Nov 17:42</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_Restructuring_27034_WebXMLFile_20261130_174234084.xml">Acquisition of &#39;to be incorporated companies&#39;-XBRL</a></td></tr>
+
+<tr><td>30 Nov 17:41</td>
+<td><a href="/ipo/417">Elevate Campuses</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/ELEVATE_30112026173929_SE_Intimation_COI_GHS_South_Signed.pdf">Acquisition</a></td></tr>
+
+<tr><td>30 Nov 17:32</td>
+<td><a href="/ipo/395">SFC Environmental Technologies</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/COMPLIANCE_SFC_30112026172545_SFC_Nuvama_PCG_Call_intimation_Signed.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>30 Nov 17:15</td>
+<td><a href="/ipo/405">HD Fire Protect</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/REG30_PARA_B_26987_WebXMLFile_20261130_171507403.xml">Commencement or postponement (Sub-para 1-Para B)</a></td></tr>
+
+<tr><td>30 Nov 17:01</td>
+<td><a href="/ipo/405">HD Fire Protect</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/HDFIRE_30112026170117_Reg30_Intimation_Revised_timelines_of_Operations.pdf">General Updates</a></td></tr>
+
+<tr><td>30 Nov 16:03</td>
+<td><a href="/ipo/288">Wakefit Innovations</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/WAKEFIT2025_30112026160245_SE_Allotment.pdf">ESOP/ESOS/ESPS</a></td></tr>
+
+<tr><td>30 Nov 15:56</td>
+<td><a href="/ipo/288">Wakefit Innovations</a></td>
+<td><span class="tag">corporate action</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/ALTERATION_OF_CAPITAL_AND_FUND_RAISING_26417_WebXMLFile_20261130_155655945.xml">Alteration Of Capital and Fund Raising-XBRL</a></td></tr>
+
+<tr><td>30 Nov 15:44</td>
+<td><a href="/ipo/292">Meesho</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MEESHO_ROID_105355_KMP_Doc.zip">Resignation of Director/KMP/SMP</a></td></tr>
+
+<tr><td>30 Nov 15:41</td>
+<td><a href="/ipo/410">Acevector</a></td>
+<td><span class="tag">press release</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/SNAPDEAL_30112026154044_AceVector_Press_Release_Intimation_Signed.pdf">Press Release</a></td></tr>
+
+<tr><td>30 Nov 15:41</td>
+<td><a href="/ipo/292">Meesho</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MEESHO_ROID_105352_KMP_Doc.zip">Resignation of Director/KMP/SMP</a></td></tr>
+
+<tr><td>30 Nov 15:41</td>
+<td><a href="/ipo/292">Meesho</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_26469_WebXMLFile_20261130_154127742.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>30 Nov 15:15</td>
+<td><a href="/ipo/467">Indo-MIM</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_27036_WebXMLFile_20261130_151506609.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>30 Nov 15:12</td>
+<td><a href="/ipo/467">Indo-MIM</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/INDOMIM_30112026151155_INDO_MIM_-_Intimation_of_Analyst_Meet_-_10-12-2026.pdf">Analysts/Institutional Investor Meet/Con. Call Updates</a></td></tr>
+
+<tr><td>30 Nov 13:20</td>
+<td><a href="/ipo/404">Fusion CX</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/CIM_26123_WebXMLFile_20261130_132021454.xml">Change in Directors/KMP/SMP/Auditor/RTA</a></td></tr>
+
+<tr><td>30 Nov 13:20</td>
+<td><a href="/ipo/404">Fusion CX</a></td>
+<td><span class="tag">other · minor</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_26123_WebXMLFile_20261130_132012939.xml">Analyst/Investor Meet Para A-XBRL</a></td></tr>
+
+<tr><td>30 Nov 12:16</td>
+<td><a href="/ipo/292">Meesho</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MEESHO_30112026121638_FMeesho_-_Reg_30_Disclosure_-_Resignation_of_RB_and_MB_Final.pdf">Resignation</a></td></tr>
+
+<tr><td>30 Nov 12:13</td>
+<td><a href="/ipo/292">Meesho</a></td>
+<td><span class="tag">governance</span></td>
+<td><a href="https://nsearchives.nseindia.com/corporate/MEESHO_30112026121241_FMeesho_-_Reg_30_Disclosure_-_Resignation_of_RB_and_MB_Final.pdf">Resignation</a></td></tr>
+</tbody></table>
+
+</div>
+<p class="note">From NSE's official announcements feed, for tracked IPOs (not yet listed, or listed in the last 400 days).</p>
+
+</main>
+</body>
+</html>

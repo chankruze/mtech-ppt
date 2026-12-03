@@ -1,0 +1,33 @@
+// Figure 3.4 - Entity relationship diagram (core entities)
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.3, ranksep=0.7, pad=0.3];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [color="#52514e", arrowsize=0.6, fontname="Helvetica", fontsize=8.5, fontcolor="#52514e", dir=both, arrowtail=none, arrowhead=crow];
+  companies [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#2a78d6"><font color="white"><b>companies</b></font></td></tr><tr><td align="left">id (PK)<br align="left"/>legal_name<br align="left"/>normalized_name<br align="left"/>sector</td></tr></table>>];
+  ipos [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#2a78d6"><font color="white"><b>ipos</b></font></td></tr><tr><td align="left">id (PK), company_id (FK)<br align="left"/>board, status, isin, nse_symbol<br align="left"/>open / close / listing dates<br align="left"/>price band, issue price<br align="left"/>issue size, fresh / OFS, lot size</td></tr></table>>];
+  obs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>ipo_issue_observations</b></font></td></tr><tr><td align="left">source_record_id (FK)<br align="left"/>field, value, observed_at<br align="left"/>snapshot_id (FK)<br align="left"/><i>append-only</i></td></tr></table>>];
+  docs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>ipo_documents</b></font></td></tr><tr><td align="left">ipo_id (FK), doc_type (DRHP/RHP)<br align="left"/>pdf_url, sha256, filed_on</td></tr></table>>];
+  facts [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>financial_facts</b></font></td></tr><tr><td align="left">column_id (FK), line_item<br align="left"/>row_label_raw, value, scale<br align="left"/>verification status</td></tr></table>>];
+  metrics [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>financial_metrics</b></font></td></tr><tr><td align="left">ipo_id, metric, period<br align="left"/>value, formula, input ids</td></tr></table>>];
+  gmp [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>gmp_daily</b></font></td></tr><tr><td align="left">ipo_id (FK), gmp_date<br align="left"/>gmp, gmp_percent</td></tr></table>>];
+  subs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>ipo_subscription_snapshots</b></font></td></tr><tr><td align="left">ipo_id (FK), source, category<br align="left"/>times subscribed, observed_at</td></tr></table>>];
+  bars [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>price_bars</b></font></td></tr><tr><td align="left">trade_date, isin, symbol, series<br align="left"/>open, high, low, close<br align="left"/>prev_close</td></tr></table>>];
+  models [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#eb6834"><font color="white"><b>prediction_models</b></font></td></tr><tr><td align="left">model_version, target<br align="left"/>adopted kind, features<br align="left"/>metrics, classifier</td></tr></table>>];
+  preds [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#eb6834"><font color="white"><b>predictions</b></font></td></tr><tr><td align="left">ipo_id (FK), model_version<br align="left"/>target, expected, low, high<br align="left"/>p_below_issue, probabilities<br align="left"/>calibration status</td></tr></table>>];
+  strat [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#eb6834"><font color="white"><b>strategy_assessments</b></font></td></tr><tr><td align="left">ipo_id (FK), strategy, context<br align="left"/>suitability, reasons<br align="left"/>entry / target range, risk_level</td></tr></table>>];
+  outc [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#eb6834"><font color="white"><b>prediction_outcomes</b></font></td></tr><tr><td align="left">ipo_id (FK), target<br align="left"/>actual, observed_on<br align="left"/><i>write-once</i></td></tr></table>>];
+  watch [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#52514e"><font color="white"><b>watchlist / alerts</b></font></td></tr><tr><td align="left">ipo_id (FK), kind, key<br align="left"/>message, observed_on</td></tr></table>>];
+  companies -> ipos [label="1 : N"];
+  ipos -> obs [label="1 : N (via source records)"];
+  ipos -> docs [label="1 : N"];
+  docs -> facts [label="1 : N (via tables)"];
+  ipos -> metrics [label="1 : N"];
+  ipos -> gmp [label="1 : N"];
+  ipos -> subs [label="1 : N"];
+  ipos -> bars [label="1 : N (by ISIN / symbol)"];
+  models -> preds [label="1 : N"];
+  ipos -> preds [label="1 : N"];
+  ipos -> strat [label="1 : N"];
+  ipos -> outc [label="1 : N"];
+  ipos -> watch [label="1 : N"];
+}

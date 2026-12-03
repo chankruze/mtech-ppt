@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monomark Engineering (India) Ltd. · IPO Radar</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2; --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e;
+  --text-muted: #898781; --grid: #e1e0d9; --baseline: #c3c2b7; --border: #e1e0d9;
+  --series-1: #2a78d6; --series-2: #eb6834; --link: #1a4f8b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+    --text-muted: #898781; --grid: #2c2c2a; --baseline: #383835; --border: #2c2c2a;
+    --series-1: #3987e5; --series-2: #d95926; --link: #7fb2f0;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+header { display: flex; gap: 1.2rem; align-items: baseline; padding: .7rem 1.2rem;
+         border-bottom: 1px solid var(--border); background: var(--surface-1); }
+header b { font-size: 1.05rem; }
+header a { color: var(--text-secondary); text-decoration: none; }
+header a:hover { color: var(--text-primary); }
+main { max-width: 1520px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
+.ribbon { background: var(--surface-1); color: var(--text-secondary); font-size: .8rem;
+          text-align: center; padding: .35rem 1rem; border-bottom: 1px solid var(--border); }
+.title-row { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.title-row .note { margin-left: auto; }
+.table-wrap { overflow-x: auto; }
+table.ipos td, table.ipos th { white-space: nowrap; }
+table.ipos td.name { white-space: normal; min-width: 14rem; }
+table.ipos tbody tr:hover { background: var(--surface-0); }
+/* bidding open: a light green tint; bidding closed (awaiting listing): greyed out */
+table.ipos tr.row-open td { background: rgba(12, 163, 12, .09); }
+table.ipos tr.row-open:hover td { background: rgba(12, 163, 12, .15); }
+table.ipos tr.row-closed td { opacity: .55; }
+table.ipos th { position: sticky; top: 0; background: var(--surface-1); }
+.sub { display: block; color: var(--text-muted); font-size: .8rem; }
+.stage { display: block; margin-top: .15rem; font-size: .78rem; color: var(--text-secondary); }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .5rem;
+        border-radius: 99px; border: 1px solid var(--border); font-size: .82rem; }
+.pill i { font-style: normal; font-weight: 700; }
+.pill.good i { color: #0ca30c; } .pill.warning i { color: #fab219; }
+.pill.critical i { color: #d03b3b; } .pill.none i { color: var(--text-muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .8rem; color: var(--text-secondary);
+          margin-bottom: .6rem; }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+               background: var(--series-1); vertical-align: middle; }
+.legend .bar { display: inline-block; width: 18px; height: 8px; border-radius: 4px;
+               background: var(--series-1); opacity: .3; vertical-align: middle; }
+.legend .diamond { display: inline-block; width: 7px; height: 7px; background: var(--series-2);
+                   transform: rotate(45deg); vertical-align: middle; }
+.legend .zero { display: inline-block; width: 2px; height: 12px; background: var(--baseline);
+                vertical-align: middle; }
+a { color: var(--link); }
+.note { color: var(--text-muted); font-size: .85rem; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+        padding: .9rem 1.1rem; margin: .9rem 0; }
+h1 { font-size: 1.35rem; margin: .4rem 0; } h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--grid);
+         vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: .85rem; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 0 .45rem; border-radius: 99px; font-size: .8rem;
+       border: 1px solid var(--border); color: var(--text-secondary); }
+ul { margin: .3rem 0; padding-left: 1.2rem; } li { margin: .15rem 0; }
+.charts svg { max-width: 100%; height: auto; display: block; margin: .4rem 0; }
+details summary { cursor: pointer; }
+form.push { margin-left: auto; }
+button { font: inherit; padding: .25rem .7rem; border-radius: 6px; cursor: pointer;
+         border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+button:hover { border-color: var(--text-muted); }
+.flash { background: var(--surface-1); border: 1px solid var(--series-1); border-radius: 6px;
+         padding: .45rem .8rem; }
+input[type=text] { font: inherit; padding: .2rem .4rem; border-radius: 6px;
+         border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="ribbon" role="note"><span aria-hidden="true">ⓘ</span> Research material compiled from public filings and third-party sources. Not investment advice, not a recommendation to apply for, buy or sell any security.</div>
+<header><b>IPO Radar</b><a href="/">Today</a><a href="/performance">Performance</a><a href="/watchlist">Watchlist</a><a href="/announcements">Announcements</a><a href="/models">Models</a>
+<form method="post" action="/send-report" class="push" onsubmit="return confirm('Send the daily report to Telegram and Slack now?')">
+<input type="hidden" name="csrf" value="98077c0e79bf9de80aea87ee48c7dd0993d1a110dfca2b5fac5ee3f9584d5751"><button type="submit">Send report now</button></form></header>
+<main>
+
+
+<h1>Monomark Engineering (India) Ltd.</h1>
+<div class="card">
+<form method="post" action="/ipo/3/watch"><input type="hidden" name="csrf" value="98077c0e79bf9de80aea87ee48c7dd0993d1a110dfca2b5fac5ee3f9584d5751">
+<input type="text" name="note" maxlength="200" placeholder="note (optional)"> <button type="submit">Watch</button>
+<span class="note">alerts after listing: targets, thesis breaks, valuation moves, filings</span></form>
+</div>
+<p class="note">IPO 3 · mainboard · open
+ · open date 2026-12-02 · close date 2026-12-04 · listing date 2026-12-09
+ · band Rs 60–65</p>
+
+<div class="card charts"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="190" viewBox="0 0 520 190" role="img" aria-label="GMP (unofficial), Rs per share"><rect width="520" height="190" fill="var(--surface-1)"/><text x="8.0" y="16.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="start" font-weight="bold">GMP (unofficial), Rs per share</text><line x1="56" y1="164.0" x2="496" y2="164.0" stroke="var(--baseline)" stroke-width="1"/><text x="50.0" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="end" font-weight="normal">0</text><line x1="56" y1="116.9" x2="496" y2="116.9" stroke="var(--grid)" stroke-width="1"/><text x="50.0" y="119.9" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="end" font-weight="normal">10</text><line x1="56" y1="69.8" x2="496" y2="69.8" stroke="var(--grid)" stroke-width="1"/><text x="50.0" y="72.8" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="end" font-weight="normal">20</text><polyline points="56.0,55.7 96.0,55.7 136.0,55.7 176.0,65.1 216.0,51.0 256.0,69.8 296.0,74.5 336.0,74.5 376.0,81.6 416.0,93.3 456.0,79.2 496.0,79.2" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="56.0" cy="55.7" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>22 Nov: Rs 23</title></circle><circle cx="96.0" cy="55.7" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>23 Nov: Rs 23</title></circle><circle cx="136.0" cy="55.7" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>24 Nov: Rs 23</title></circle><circle cx="176.0" cy="65.1" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>25 Nov: Rs 21</title></circle><circle cx="216.0" cy="51.0" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>26 Nov: Rs 24</title></circle><circle cx="256.0" cy="69.8" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>27 Nov: Rs 20</title></circle><circle cx="296.0" cy="74.5" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>28 Nov: Rs 19</title></circle><circle cx="336.0" cy="74.5" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>29 Nov: Rs 19</title></circle><circle cx="376.0" cy="81.6" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>30 Nov: Rs 17.5</title></circle><circle cx="416.0" cy="93.3" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>01 Dec: Rs 15</title></circle><circle cx="456.0" cy="79.2" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>02 Dec: Rs 18</title></circle><circle cx="496.0" cy="79.2" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>03 Dec: Rs 18</title></circle><text x="488.0" y="70.2" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-primary)" text-anchor="end" font-weight="normal">Rs 18</text><text x="56.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="start" font-weight="normal">22 Nov</text><text x="496.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="end" font-weight="normal">03 Dec</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="520" height="190" viewBox="0 0 520 190" role="img" aria-label="Forecast vs issue price, %"><rect width="520" height="190" fill="var(--surface-1)"/><text x="8.0" y="16.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="start" font-weight="bold">Forecast vs issue price, %</text><line x1="136.1" y1="34" x2="136.1" y2="164" stroke="var(--grid)" stroke-width="1"/><text x="136.1" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="normal">-50%</text><line x1="224.0" y1="34" x2="224.0" y2="164" stroke="var(--grid)" stroke-width="1"/><text x="224.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="normal">0%</text><line x1="312.0" y1="34" x2="312.0" y2="164" stroke="var(--grid)" stroke-width="1"/><text x="312.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="normal">+50%</text><line x1="399.9" y1="34" x2="399.9" y2="164" stroke="var(--grid)" stroke-width="1"/><text x="399.9" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="normal">+100%</text><line x1="487.9" y1="34" x2="487.9" y2="164" stroke="var(--grid)" stroke-width="1"/><text x="487.9" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="normal">+150%</text><line x1="224.0" y1="30" x2="224.0" y2="164" stroke="var(--baseline)" stroke-width="1.5"/><text x="228.0" y="28.0" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="var(--text-muted)" text-anchor="start" font-weight="normal">issue price</text><text x="84.0" y="58.7" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-secondary)" text-anchor="end" font-weight="normal">5 sessions</text><rect x="255.9" y="48.7" width="57.0" height="14" rx="4" fill="var(--series-1)" fill-opacity="0.28"><title>5 sessions: +28.3% (80% interval +18.1% to +50.5%)</title></rect><circle cx="273.7" cy="55.7" r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>5 sessions: +28.3% (80% interval +18.1% to +50.5%)</title></circle><text x="273.7" y="45.7" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="var(--text-primary)" text-anchor="middle" font-weight="normal">+28.3%</text><text x="84.0" y="102.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-secondary)" text-anchor="end" font-weight="normal">30 days</text><rect x="215.5" y="92.0" width="174.1" height="14" rx="4" fill="var(--series-1)" fill-opacity="0.28"><title>30 days: +26.6% (80% interval -4.8% to +94.1%)</title></rect><circle cx="270.8" cy="99.0" r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>30 days: +26.6% (80% interval -4.8% to +94.1%)</title></circle><text x="270.8" y="89.0" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="var(--text-primary)" text-anchor="middle" font-weight="normal">+26.6%</text><text x="84.0" y="145.3" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-secondary)" text-anchor="end" font-weight="normal">3 months</text><rect x="113.6" y="135.3" width="360.7" height="14" rx="4" fill="var(--series-1)" fill-opacity="0.28"><title>3 months: +18.9% (80% interval -62.7% to +142.3%)</title></rect><circle cx="257.3" cy="142.3" r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"><title>3 months: +18.9% (80% interval -62.7% to +142.3%)</title></circle><text x="257.3" y="132.3" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="var(--text-primary)" text-anchor="middle" font-weight="normal">+18.9%</text><circle cx="246" cy="12" r="4" fill="var(--series-1)"/><text x="254.0" y="15.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="var(--text-secondary)" text-anchor="start" font-weight="normal">forecast, bar = 80% interval</text></svg>
+<p class="note">Hover a marker for its value. The tables below carry the same numbers.</p></div>
+
+<div class="card"><h2>Grey market (unofficial and speculative)</h2>
+
+<p>Rs 18.00 on 2026-12-03 · implied listing +27.7%
+ · <a href="https://www.investorgain.com/gmp/monomark-engineering-ipo/2232/">source</a></p>
+
+</div>
+
+<div class="card"><h2>Quantitative outlook (statistical model; not advice)</h2>
+
+<table><thead><tr><th>Horizon</th><th class="num">Expected</th><th class="num">Price</th><th>80% interval</th><th class="num">P(below issue)</th><th>Model</th></tr></thead>
+<tbody>
+<tr><td>listing price (first trade)</td><td class="num">+27.7%</td><td class="num">Rs 83.00</td>
+<td>+21.2% to +54.3%</td>
+<td class="num">1%</td>
+<td><span class="tag">blend+fund</span> miscalibrated<span class="sub">equals GMP-implied</span></td></tr>
+
+<tr><td>listing-day close</td><td class="num">+27.7%</td><td class="num">Rs 83.00</td>
+<td>+19.1% to +65.6%</td>
+<td class="num">–</td>
+<td><span class="tag">blend+fund</span> miscalibrated<span class="sub">equals GMP-implied</span></td></tr>
+
+<tr><td>5 sessions after listing</td><td class="num">+28.3%</td><td class="num">Rs 83.38</td>
+<td>+18.1% to +50.5%</td>
+<td class="num">–</td>
+<td><span class="tag">blend</span> calibrated<span class="sub">50% weight on GMP</span></td></tr>
+
+<tr><td>30 days</td><td class="num">+26.6%</td><td class="num">Rs 82.28</td>
+<td>-4.8% to +94.1%</td>
+<td class="num">–</td>
+<td><span class="tag">blend</span> calibrated<span class="sub">50% weight on GMP</span></td></tr>
+
+<tr><td>3 months</td><td class="num">+18.9%</td><td class="num">Rs 77.31</td>
+<td>-62.7% to +142.3%</td>
+<td class="num">–</td>
+<td><span class="tag">quantile@90</span> calibrated</td></tr>
+
+<tr><td>6 months</td><td class="num">+26.9%</td><td class="num">Rs 82.49</td>
+<td>-67.7% to +179.0%</td>
+<td class="num">–</td>
+<td><span class="tag">quantile@85</span> biased</td></tr>
+
+<tr><td>12 months</td><td class="num">+28.3%</td><td class="num">Rs 83.38</td>
+<td>-70.1% to +222.8%</td>
+<td class="num">–</td>
+<td><span class="tag">quantile</span> biased</td></tr>
+</tbody></table>
+<p class="note">Inputs as of 2026-12-03 · trained on 475 past IPOs. Horizons marked biased aren't used as evidence.
+<b>80% interval:</b> about 8 in 10 comparable past IPOs landed inside it (roughly the 10th to 90th percentile), not the full min&ndash;max: about 1 in 10 landed below it and 1 in 10 above.</p>
+
+</div>
+
+<div class="card"><h2>Strategy assessment (rules-based; not advice)</h2>
+
+<table><thead><tr><th>Strategy</th><th>Suitability</th><th>Risk</th><th>Entry</th><th>Target</th></tr></thead>
+<tbody>
+<tr><td><details><summary>Listing-gain participation (applying in the IPO)</summary><ul><li>+ demand so far is strong (partial; final figures after close): nii subscribed 54.3286x so far; retail subscribed 26.4436x so far; total subscribed 25.1334x so far</li><li>missing: listing_outlook: insufficient evidence (missing a calibrated listing model (miscalibrated))</li><li>allotment is not assured: oversubscribed retail portions are allotted by lottery, one lot per successful applicant</li></ul>
+<p class="note">Stop / invalidation: final QIB subscription below 2x when bidding closes (2026-12-04); GMP (unofficial) turning negative before listing; the listing price opening below the issue price (Rs 65); a listing below Rs 78.80 (the forecast&#39;s 10th percentile)</p></details></td>
+<td>insufficient evidence</td><td>low</td>
+<td>Rs 60.00 – Rs 65.00</td>
+<td>Rs 78.80 – Rs 100.31</td></tr>
+
+<tr><td><details><summary>Listing-day exit (for allotted shares)</summary><ul><li>- strong fundamentals at an attractive valuation: a longer holding may be worth assessing</li><li>missing: calibrated listing-close and 30-day forecasts</li></ul>
+<p class="note">Stop / invalidation: a listing below the issue price (Rs 65): the listing-gain case has failed; the 30-day outlook turning to positive drift before listing (re-assess the exit)</p></details></td>
+<td>insufficient evidence</td><td>low</td>
+<td>Rs 65.00 – Rs 65.00</td>
+<td>Rs 77.38 – Rs 107.65</td></tr>
+
+<tr><td><details><summary>Short-term holding, up to 30 days (from allotment)</summary><ul><li>+ expected 30-day price Rs 82.28 is +26.6% from Rs 65</li></ul>
+<p class="note">Stop / invalidation: a close below Rs 61.87 (the 30-day forecast&#39;s 10th percentile); selling pressure as the first anchor lock-in ends</p></details></td>
+<td>mixed</td><td>moderate</td>
+<td>Rs 60.00 – Rs 65.00</td>
+<td>Rs 61.87 – Rs 126.18</td></tr>
+
+<tr><td><details><summary>Short-term holding, up to 30 days (buying after listing)</summary><ul><li>conditional on buying within the entry range after listing</li><li>expected 30-day price Rs 82.28 is -0.9% from Rs 83.00</li></ul>
+<p class="note">Stop / invalidation: a close below Rs 61.87 (the 30-day forecast&#39;s 10th percentile); selling pressure as the first anchor lock-in ends</p></details></td>
+<td>mixed</td><td>moderate</td>
+<td>Rs 78.80 – Rs 83.00</td>
+<td>Rs 61.87 – Rs 126.18</td></tr>
+
+<tr><td><details><summary>Medium-term holding, 3-6 months (from allotment)</summary><ul><li>+ fundamentals strong: return on equity 27.27 (supportive); revenue CAGR 20.05 (supportive); PAT CAGR 32.18 (supportive)</li><li>+ valuation attractive: P/E at Rs 65 is -23.5% vs the peer median; base fair value Rs 85.01 is +30.8% vs the price Rs 65</li><li>missing: a calibrated 3-6 month forecast</li></ul>
+<p class="note">Stop / invalidation: a close below Rs 20.98 (the 6-month forecast&#39;s 10th percentile); quarterly results showing revenue or profit below the prior year; a verified RHP risk materialising (litigation, regulatory or customer loss)</p></details></td>
+<td>insufficient evidence</td><td>very high</td>
+<td>Rs 60.00 – Rs 65.00</td>
+<td>Rs 20.98 – Rs 181.34</td></tr>
+
+<tr><td><details><summary>Medium-term holding, 3-6 months (buying after listing)</summary><ul><li>+ fundamentals strong: return on equity 27.27 (supportive); revenue CAGR 20.05 (supportive); PAT CAGR 32.18 (supportive)</li><li>missing: a calibrated 3-6 month forecast</li><li>conditional on buying within the entry range after listing</li></ul>
+<p class="note">Stop / invalidation: a close below Rs 20.98 (the 6-month forecast&#39;s 10th percentile); quarterly results showing revenue or profit below the prior year; a verified RHP risk materialising (litigation, regulatory or customer loss)</p></details></td>
+<td>insufficient evidence</td><td>very high</td>
+<td>Rs 42.05 – Rs 85.01</td>
+<td>Rs 20.98 – Rs 181.34</td></tr>
+
+<tr><td><details><summary>Long-term investment, 12 months+ (from allotment)</summary><ul><li>+ fundamentals strong: return on equity 27.27 (supportive); revenue CAGR 20.05 (supportive); PAT CAGR 32.18 (supportive)</li><li>+ valuation attractive: P/E at Rs 65 is -23.5% vs the peer median; base fair value Rs 85.01 is +30.8% vs the price Rs 65</li><li>3-year CAGR if the price converged to the base/bull fair value from Rs 65.00: +9.4% / +23.5% (an assumption)</li></ul>
+<p class="note">Stop / invalidation: return on equity falling below 8% in an annual report (latest 27.27%); revenue growth falling below 5% a year; the P/E premium to peers rising above 50%; promoters selling after their lock-in ends</p></details></td>
+<td>favourable</td><td>very high</td>
+<td>Rs 60.00 – Rs 65.00</td>
+<td>Rs 85.01 – Rs 122.31</td></tr>
+
+<tr><td><details><summary>Long-term investment, 12 months+ (buying after listing)</summary><ul><li>+ fundamentals strong: return on equity 27.27 (supportive); revenue CAGR 20.05 (supportive); PAT CAGR 32.18 (supportive)</li><li>conditional on buying within the entry range after listing</li><li>3-year CAGR if the price converged to the base/bull fair value from Rs 85.01: +0.0% / +12.9% (an assumption)</li></ul>
+<p class="note">Stop / invalidation: return on equity falling below 8% in an annual report (latest 27.27%); revenue growth falling below 5% a year; the P/E premium to peers rising above 50%; promoters selling after their lock-in ends</p></details></td>
+<td>mixed</td><td>very high</td>
+<td>Rs 42.05 – Rs 85.01</td>
+<td>Rs 85.01 – Rs 122.31</td></tr>
+</tbody></table>
+
+</div>
+
+<div class="card"><h2>Key metrics</h2>
+<table><tbody>
+<tr><td>revenue cagr</td><td class="num">20.0500%</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>pat cagr</td><td class="num">32.1800%</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>ebitda margin</td><td class="num">8.6700%</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>pat margin</td><td class="num">4.6100%</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>roe</td><td class="num">27.2700%</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>ronw</td><td class="num">22.1900%</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>roce</td><td class="num">–%</td><td class="note">2026-03-31 · consolidated · insufficient_data</td></tr>
+
+<tr><td>debt to equity</td><td class="num">–</td><td class="note">2026-03-31 · consolidated · insufficient_data</td></tr>
+
+<tr><td>current ratio</td><td class="num">1.3300</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>ocf to pat</td><td class="num">0.3100</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>receivable days</td><td class="num">55.6300</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+
+<tr><td>inventory days</td><td class="num">240.0600</td><td class="note">2026-03-31 · consolidated · computed</td></tr>
+</tbody></table>
+</div>
+
+<div class="card"><h2>Research (verified points)</h2>
+<p>No verified research yet.</p>
+</div>
+
+<div class="card"><h2>Data quality</h2><ul><li>Sources disagree on issue_size_shares: bse=18909900, investorgain=27000000</li><li>Analysis litigation: 1 unverified finding(s) not shown</li><li>InvestorGain reports kpi_roce 21.47 vs ours 30.72 (closest definition: EBIT / (total assets - current liabilities))</li></ul></div>
+
+<div class="card"><h2>Documents</h2><ul><li><a href="https://www.sebi.gov.in/filings/public-issues/apr-2026/monomark-engineering-india-limited_100945.html">drhp</a> filed ?</li><li><a href="https://listing.bseindia.com/Download/8888888/PreAnchor/RHP_20261126174905.zip">rhp</a> filed ?</li><li><a href="https://www.sebi.gov.in/filings/public-issues/nov-2026/monomark-engineering-india-limited-rhp_105932.html">rhp</a> filed ?</li><li><a href="https://www.sebi.gov.in/sebi_data/commondocs/nov-2026/Monomark%20Engineering%20(India)%20Limited-prospectus_p.pdf">abridged_prospectus</a> filed 2026-11-23</li></ul>
+<p class="note">JSON: <a href="/api/ipo/3">/api/ipo/3</a></p></div>
+
+</main>
+</body>
+</html>
